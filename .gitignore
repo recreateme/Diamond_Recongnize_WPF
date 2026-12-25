@@ -37,3 +37,6 @@ scripts/.idea/
 
 # Large local pretrained weights (copy from torchvision / download cache)
 /checkpoints/pretrained/*.pth
+
+# Local model checkpoint backups (large binary weights, never commit)
+/checkpoints_backup_*/

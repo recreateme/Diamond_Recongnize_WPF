@@ -89,6 +89,14 @@ public sealed class AppConfig
     [JsonPropertyName("ui_skip_empty_tiles")]
     public bool UiSkipEmptyTiles { get; set; } = true;
 
+    /// <summary>左侧栏显示 P1–P4 等规划占位（置灰不可点）；null=开发版显示、机台版隐藏。</summary>
+    [JsonPropertyName("ui_show_planned_modules")]
+    public bool? UiShowPlannedModules { get; set; }
+
+    /// <summary>规划占位中再显示 P5 与可选方向（3D 磨损、划痕诊断、配方/盘种）；默认关。</summary>
+    [JsonPropertyName("ui_show_optional_modules")]
+    public bool UiShowOptionalModules { get; set; }
+
     /// <summary>整盘 tile 网格行数（编号按行优先）。</summary>
     [JsonPropertyName("tile_grid_rows")]
     public int TileGridRows { get; set; } = 24;

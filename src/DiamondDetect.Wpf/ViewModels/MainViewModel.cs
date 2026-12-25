@@ -10,6 +10,7 @@ namespace DiamondDetect.Wpf.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
+    // TabControl 内页面顺序；左侧栏显示顺序与 Ctrl+N 由 BuildNavigation 决定
     public const int NavDiamond = 0;
     public const int NavUniformity = 1;
     public const int NavDetect = 2;
@@ -42,9 +43,103 @@ public partial class MainViewModel : ObservableObject
         _configService = configService;
         WindowTitle = $"钻石缺陷图像分类系统 {AppSession.AppVersion}{session.TitleSuffix}";
         StatusText = "正在初始化…";
+        BuildNavigation();
     }
 
     public AppSession Session => _session;
+
+    public IReadOnlyList<NavGroup> NavGroups { get; private set; } = [];
+    public IReadOnlyList<NavItem> FooterNavItems { get; private set; } = [];
+
+    private readonly List<NavItem> _pageNavItems = [];
+    private NavItem? _correctionNav;
+
+    private void BuildNavigation()
+    {
+        var cfg = _configService.Current;
+        var showPlanned = cfg.UiShowPlannedModules ?? !_session.IsDeploy;
+        var showOptional = showPlanned && cfg.UiShowOptionalModules;
+
+        var correctionNav = new NavItem("误分类修正", NavCorrect, 4);
+        _correctionNav = correctionNav;
+
+        var groups = new List<NavGroup>
+        {
+            new("盘检测作业",
+            [
+                new("整盘检测", NavDiamond, 1),
+                new("盘拼接与标定", "P1", "tile→整盘坐标拼接、圆心/半径与真实圆盘边界标定"),
+            ]),
+            new("盘质量评估",
+            [
+                new("均匀度分析", NavUniformity, 2),
+                new("分区与环带统计", "P1", "内/中/外环与分区密度统计，依赖盘拼接"),
+                new("盘质量报告", "P2", "盘级朝向占比、疏密与漏排扎堆看板，含阈值告警"),
+                new("缺陷率统计", "P3", "断钻/局部破损缺陷率独立统计"),
+                new("划痕/干摩擦诊断", "可选", "划痕与干摩擦代理诊断接口", optional: true),
+            ]),
+            new("判定与追溯",
+            [
+                new("判定规则", "P4", "OK/NG 规则与指标阈值标定（均匀度等只出连续分）"),
+                new("批次履历", "P4", "盘号、批次与检测履历"),
+                new("导出与 MES", "P4", "结果导出与车间 MES 对接"),
+            ]),
+            new("样本与模型",
+            [
+                new("结果管理", NavResults, 3),
+                correctionNav,
+                new("模型再训练", NavRetrain, 5),
+                new("模型评测与发布", "迭代", "固定分层测试集、Macro-F1/点 Precision 门禁、晋升正式权重"),
+            ]),
+            new("辅助工具",
+            [
+                new("小图分类", NavDetect, 6),
+                new("3D 磨损计量", "P5", "磨损、出露高度、共面活性尖，需 3D 传感", optional: true),
+            ]),
+        };
+
+        var footer = new List<NavItem>
+        {
+            new("配方/盘种管理", "可选", "多盘种配方与多模型管理", optional: true),
+            new("设置", NavSettings, 7),
+        };
+
+        bool Visible(NavItem item) => !item.IsPlanned || (item.IsOptional ? showOptional : showPlanned);
+
+        NavGroups = groups
+            .Select(g => new NavGroup(g.Header, g.Items.Where(Visible).ToList()))
+            .Where(g => g.Items.Count > 0)
+            .ToList();
+        FooterNavItems = footer.Where(Visible).ToList();
+
+        _pageNavItems.Clear();
+        _pageNavItems.AddRange(NavGroups.SelectMany(g => g.Items).Concat(FooterNavItems).Where(i => !i.IsPlanned));
+        SyncNavSelection();
+    }
+
+    partial void OnSelectedNavIndexChanged(int value) => SyncNavSelection();
+
+    private void SyncNavSelection()
+    {
+        foreach (var item in _pageNavItems)
+            item.IsSelected = item.TabIndex == SelectedNavIndex;
+    }
+
+    [RelayCommand]
+    private void NavigateShortcut(object? param)
+    {
+        if (param is null || !int.TryParse(param.ToString(), out var key)) return;
+        var item = _pageNavItems.FirstOrDefault(i => i.Shortcut == key);
+        if (item?.TabIndex is { } idx)
+            NavigateTo(idx);
+    }
+
+    [RelayCommand]
+    private void NavigateItem(NavItem? item)
+    {
+        if (item?.TabIndex is { } idx)
+            NavigateTo(idx);
+    }
 
     public void AttachPageActions(
         Action refreshResults,
@@ -138,14 +233,6 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Navigate(object? param)
-    {
-        if (param is null) return;
-        if (int.TryParse(param.ToString(), out var idx))
-            NavigateTo(idx);
-    }
-
-    [RelayCommand]
     private void RefreshCurrent()
     {
         switch (SelectedNavIndex)
@@ -174,12 +261,10 @@ public partial class MainViewModel : ObservableObject
         StatusText = "已发送停止请求";
     }
 
-    [ObservableProperty]
-    private string correctionNavText = "误分类修正";
-
     public void UpdateCorrectionBadge(int pending)
     {
-        CorrectionNavText = pending > 0 ? $"误分类修正 ({pending})" : "误分类修正";
+        if (_correctionNav is not null)
+            _correctionNav.Title = pending > 0 ? $"误分类修正 ({pending})" : "误分类修正";
     }
 
     private static string ResolvePath(string root, string? relative)

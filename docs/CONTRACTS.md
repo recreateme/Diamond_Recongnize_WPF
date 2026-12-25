@@ -16,16 +16,19 @@ WPF 与 `python_core` 必须遵守下列契约，变更时同步更新本文件�
 
 ## app_config.json
 
+字段白名单如下。给操作者看的节选在 [应用功能与算法说明.md](应用功能与算法说明.md) §4.2，不另立字段；两边写法不一致时以本文件为准。
+
 字段名与原 `defect_detect` 一致：
 
-`pt_path`, `onnx_path`, `data_dir`, `corrections_dir`, `use_gpu`, `enable_local_diagnostics`, `yolo_path`, `sahi_device`, `sahi_slice_size`, `sahi_overlap`, `sahi_det_conf`, `sahi_batch_size`, `sahi_crop_padding`, `sahi_output_dir`, `sahi_ios_thresh`, `sahi_min_area_ratio`, `sahi_max_aspect_ratio`, `sahi_edge_filter`, `sahi_edge_margin_px`, `uniformity_conf_threshold`, `ui_save_visualization`, `ui_save_crops`, `ui_save_boxes`, `ui_run_uniformity`, `ui_skip_empty_tiles`, `tile_grid_rows`, `tile_grid_cols`, `skip_audit_count`
+`pt_path`, `onnx_path`, `data_dir`, `corrections_dir`, `use_gpu`, `enable_local_diagnostics`, `yolo_path`, `sahi_device`, `sahi_slice_size`, `sahi_overlap`, `sahi_det_conf`, `sahi_batch_size`, `sahi_crop_padding`, `sahi_output_dir`, `sahi_ios_thresh`, `sahi_min_area_ratio`, `sahi_max_aspect_ratio`, `sahi_edge_filter`, `sahi_edge_margin_px`, `uniformity_conf_threshold`, `ui_save_visualization`, `ui_save_crops`, `ui_save_boxes`, `ui_run_uniformity`, `ui_skip_empty_tiles`, `ui_show_planned_modules`, `ui_show_optional_modules`, `tile_grid_rows`, `tile_grid_cols`, `skip_audit_count`
 
 - 机台包内路径使用**相对路径**（相对应用根目录）。
 - 废弃键 `conf_threshold` 忽略。
 - `enable_local_diagnostics`：默认 `false`；为 `true` 时仅写入本机 `logs/diag.jsonl`，不上传。
 - `uniformity_conf_threshold`：均匀度模块 YOLO `det_conf` 过滤阈值，默认 `0.25`。
-- `ui_save_*` / `ui_run_uniformity`：钻石检测页「输出选项」勾选状态；默认全 `false`；勾选变更即写回；处理模式（仅检测定位等）不持久化。
-- `ui_skip_empty_tiles`：整盘批量跳过盘外空白图（默认 `true`）；`tile_grid_rows`/`tile_grid_cols` 默认 24；`skip_audit_count` 默认 3。详见 [整盘批量跳过空白图说明.md](整盘批量跳过空白图说明.md)。
+- `ui_save_*` / `ui_run_uniformity`：整盘检测页「输出选项」勾选状态；默认全 `false`；勾选变更即写回；处理模式（仅检测定位等）不持久化。
+- `ui_skip_empty_tiles`：整盘批量跳过盘外空白图（默认 `true`）；`tile_grid_rows`/`tile_grid_cols` 默认 24；`skip_audit_count` 默认 3。详见 [整盘检测提速与漏检优化.md](整盘检测提速与漏检优化.md) §1。
+- `ui_show_planned_modules`：左侧栏规划占位（置灰不可点）；缺省/`null` 时开发版显示、机台版隐藏。`ui_show_optional_modules`：在前者开启时再显示 P5 与可选方向，默认 `false`。见 [产品模块与路线规划.md](产品模块与路线规划.md) 第 5 节。
 
 ## 检测结果（DetectionResult）
 
@@ -40,7 +43,7 @@ WPF 与 `python_core` 必须遵守下列契约，变更时同步更新本文件�
 | TrueClass | `true_class` | 人工真值 |
 | Flagged | `flagged` | 待修正标记 |
 
-## 钻石检测 `summary.csv`
+## 整盘检测 `summary.csv`
 
 由 `DiamondDetect.Core.Services.SahiSummaryCsv` 写入输出根目录（Bridge 与 ViewModel 在完整模式结束时均会调用，保证单张/多图/文件夹批量一致）。
 
@@ -61,7 +64,7 @@ WPF 与 `python_core` 必须遵守下列契约，变更时同步更新本文件�
 - **仅处理图像数 > 1** 时追加一行 `批次合计`。
 - 单张不写汇总行。
 
-## 钻石检测每图输出目录
+## 整盘检测每图输出目录
 
 每张图在输出根目录下对应子文件夹 `{stem}/`；**0 目标**时为 `{stem}_无目标/`。
 

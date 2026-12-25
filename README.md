@@ -9,14 +9,16 @@
 
 | 文档 | 说明 |
 |------|------|
+| [docs/开发与算法知识地图.md](docs/开发与算法知识地图.md) | **新人先读**：从界面到算法的知识点与代码落点 |
 | [docs/应用功能与算法说明.md](docs/应用功能与算法说明.md) | **主手册**：七页功能、算法摘要、模型/训练配置 |
+| [docs/产品模块与路线规划.md](docs/产品模块与路线规划.md) | 左侧栏分组、P1–P5 路线与规划占位 |
 | [WPF操作手册.md](WPF操作手册.md) | 开发/运维：环境、调试、维护 |
 | [docs/WPF应用开发说明.md](docs/WPF应用开发说明.md) | 页面 / MVVM / Bridge |
 | [docs/CONTRACTS.md](docs/CONTRACTS.md) | 配置与结果契约 |
 | [docs/打包部署说明.md](docs/打包部署说明.md) | 机台打包与部署 |
 | [docs/验收清单.md](docs/验收清单.md) | 功能验收勾选 |
 | [docs/钻石均匀度评分模块说明.md](docs/钻石均匀度评分模块说明.md) | 均匀度算法细则 |
-| [docs/钻石检测低分辨率漏检优化方案.md](docs/钻石检测低分辨率漏检优化方案.md) | 漏检优化笔记 |
+| [docs/整盘检测提速与漏检优化.md](docs/整盘检测提速与漏检优化.md) | 跳过空白图、下采样漏检与提速路线 |
 | [python_core/README.md](python_core/README.md) | 算法模块索引 |
 | [python_core/docs/分类模型现状与下一步.md](python_core/docs/分类模型现状与下一步.md) | 现行分类指标与精度下一步 |
 | [python_core/docs/分类推理速度优化建议.md](python_core/docs/分类推理速度优化建议.md) | 批测瓶颈与下一步速度优化 |

@@ -20,19 +20,23 @@ DiamondDetect.sln
 
 ## 2. 页面与导航
 
-| 索引 | 页面 | View / ViewModel |
-|------|------|------------------|
-| 0 | 钻石检测分类 | `DiamondDetectView` |
-| 1 | 均匀度分析 | `UniformityView` |
-| 2 | 缺陷检测 | `DetectionView` |
-| 3 | 结果管理 | `ResultsView` |
-| 4 | 误分类修正 | `CorrectionView` |
-| 5 | 模型再训练 | `RetrainView` |
-| 6 | 设置 | `SettingsPage` |
+分组名称与快捷键以 [应用功能与算法说明.md](应用功能与算法说明.md) §2 为准。本表只记录 Tab 索引，供改代码时对照。
+
+| Tab 索引（`MainViewModel.Nav*`） | 页面 | View | 左侧分组 | 快捷键 |
+|------|------|------|------|------|
+| 0 `NavDiamond` | 整盘检测 | `DiamondDetectView` | 盘检测作业 | Ctrl+1 |
+| 1 `NavUniformity` | 均匀度分析 | `UniformityView` | 盘质量评估 | Ctrl+2 |
+| 2 `NavDetect` | 小图分类 | `DetectionView` | 辅助工具 | Ctrl+6 |
+| 3 `NavResults` | 结果管理 | `ResultsView` | 样本与模型 | Ctrl+3 |
+| 4 `NavCorrect` | 误分类修正 | `CorrectionView` | 样本与模型 | Ctrl+4 |
+| 5 `NavRetrain` | 模型再训练 | `RetrainView` | 样本与模型 | Ctrl+5 |
+| 6 `NavSettings` | 设置 | `SettingsPage` | 底部固定 | Ctrl+7 |
+
+左侧栏为数据驱动：`MainViewModel.BuildNavigation()` 生成 `NavGroups` / `FooterNavItems`（`NavItem`：`TabIndex` 为 null 即规划占位，置灰不可点）。**Tab 索引与左侧显示顺序、快捷键解耦**：调整分组或把占位转正只改 `BuildNavigation`，不动 `TabControl` 顺序；跨页跳转仍用 `NavigateTo(MainViewModel.NavResults)` 等常量。占位显示受 `ui_show_planned_modules` / `ui_show_optional_modules` 控制。
 
 跨页共享：`AppSession` + `ResultStore`（DI 单例）。
 
-快捷键：`Ctrl+1…7` 导航，`F5` 刷新结果/修正，`Esc` 停止长任务。
+快捷键：`Ctrl+1…7` 按左侧显示顺序导航（`NavigateShortcutCommand`），`F5` 刷新结果/修正，`Esc` 停止长任务。
 
 均匀度算法：`python_core/diamond_uniformity.py`，Bridge：`IUniformityAnalyzer` / `PythonUniformityAnalyzer`。
 
@@ -48,9 +52,6 @@ DiamondDetect.sln
 - 弹窗文案优先 `UserMessage`（附常见排查提示）。
 - Bridge 契约版本：`DiamondDetect.Core.BridgeApi.Version`。
 - 本地诊断：`LocalDiagnostics` + 配置项 `enable_local_diagnostics`（默认关）。
-
-对照原 PyQt：`QThread` + `pyqtSignal` → 上述模式。
-
 ---
 
 ## 4. Bridge 要点
@@ -76,8 +77,8 @@ DiamondDetect.sln
 
 1. 在 `Views/` 建 UserControl，在 `ViewModels/` 建 VM。
 2. `App.xaml.cs` 注册单例。
-3. `MainWindow.xaml` 增加 TabItem，code-behind 设 `DataContext`。
-4. 侧栏 RadioButton `CommandParameter` 对齐索引。
+3. `MainWindow.xaml` 的 `TabControl` **末尾**追加 TabItem，code-behind 设 `DataContext`；`MainViewModel` 新增对应 `Nav*` 常量（= Tab 索引）。
+4. 在 `MainViewModel.BuildNavigation()` 中把对应规划占位改为 `new NavItem(标题, Nav*, 快捷键)`，或在目标分组新增条目；快捷键按左侧显示顺序调整，并同步 [应用功能与算法说明.md](应用功能与算法说明.md) §2 与操作手册。
 
 ---
 
@@ -91,8 +92,6 @@ dotnet run --project src\DiamondDetect.Wpf
 - 先看状态栏是否「模型加载成功」。
 - Bridge 异常看 Output / 弹窗；ORT 问题优先查 DLL 路径。
 - 未处理异常会落盘到 `logs/crash_*.txt`。
-- 改算法后用同一张图对比 `defect_detect` 旧版类别与置信度。
-
 ---
 
 ## 7. 发布

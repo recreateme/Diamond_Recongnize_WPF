@@ -5,7 +5,7 @@
              Drop="OnDrop"
              DragOver="OnDragOver">
     <DockPanel>
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitleStyle}" Text="缺陷检测"/>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PageTitleStyle}" Text="小图分类"/>
         <TabControl>
             <!-- 单张 -->
             <TabItem Header="单张检测">

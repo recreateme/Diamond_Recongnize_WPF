@@ -13,7 +13,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" Style="{StaticResource PageTitleStyle}" Text="钻石检测分类"/>
+        <TextBlock Grid.Row="0" Style="{StaticResource PageTitleStyle}" Text="整盘检测"/>
         <TextBlock Grid.Row="1" Style="{StaticResource PageHintStyle}" Text="{Binding PageHintText}"/>
 
         <!-- 模式 / 输出并排，降低纵向高度，避免底部「结果保存目录」被裁切 -->

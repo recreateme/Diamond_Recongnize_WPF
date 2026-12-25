@@ -17,4 +17,6 @@
     <SolidColorBrush x:Key="CardBrush" Color="{StaticResource CardColor}"/>
     <SolidColorBrush x:Key="SidebarTextBrush" Color="#E3F2FD"/>
     <SolidColorBrush x:Key="SidebarSelectedBrush" Color="#42A5F5"/>
+    <SolidColorBrush x:Key="SidebarGroupBrush" Color="#90CAF9"/>
+    <SolidColorBrush x:Key="SidebarPlannedBrush" Color="#6B7F9E"/>
 </ResourceDictionary>
